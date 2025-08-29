@@ -3,65 +3,191 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prank Website</title>
+    <title>Ultimate Prank Machine</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <style>
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
             margin: 0;
-            background-color: #f0f0f0;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            transition: background 0.5s;
         }
         .container {
             text-align: center;
-            padding: 20px;
-            background-color: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 30px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(8px);
+            max-width: 600px;
+            width: 90%;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+        .container:hover {
+            transform: translateY(-5px);
+            transition: transform 0.3s ease;
         }
         input[type="text"] {
-            padding: 10px;
-            margin: 10px;
-            width: 300px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
+            padding: 15px;
+            margin: 15px;
+            width: 80%;
+            border: 2px solid #ff6b6b;
+            border-radius: 25px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        input[type="text"]:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+            transform: scale(1.02);
         }
         button {
-            padding: 10px 20px;
-            background-color: #4CAF50;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
             color: white;
             border: none;
-            border-radius: 4px;
+            border-radius: 25px;
             cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
         button:hover {
-            background-color: #45a049;
+            background: linear-gradient(45deg, #ff8e8e, #ff6b6b);
+            transform: scale(1.1) rotate(3deg);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
         }
         #result {
-            margin-top: 20px;
-            font-size: 18px;
+            margin-top: 30px;
+            font-size: 24px;
             color: #333;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+        .emoji-rain {
+            position: fixed;
+            top: -20px;
+            font-size: 20px;
+            animation: fall linear infinite;
+            z-index: -1;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+        #counter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        #mood-meter {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Ask me anything!</h1>
-        <input type="text" id="query" placeholder="Enter your question...">
-        <button onclick="showPrank()">Submit</button>
+    <div id="counter">Questions asked: 0</div>
+    <div class="container animate__animated animate__bounceIn">
+        <h1 class="animate__animated animate__pulse animate__infinite">🎭 The Ultimate Prank Machine 🎭</h1>
+        <input type="text" id="query" placeholder="Ask me your deepest questions...">
+        <button onclick="showPrank()">Reveal Truth</button>
         <div id="result"></div>
+        <div id="mood-meter">Website's Mood: 😊</div>
     </div>
 
     <script>
+        let questionCount = 0;
+        const prankResponses = [
+            "PRANK! 😜 Did you really think I'd answer that?",
+            "Error 404: Seriousness not found! 🤪",
+            "Loading answer... Just kidding! It's a prank! 🎉",
+            "According to my calculations... YOU'VE BEEN PRANKED! 🎯",
+            "Breaking News: Another person falls for this prank! 📰",
+            "Congratulations! You've won... absolutely nothing! 🏆",
+            "Processing... Processing... PSYCH! 🌈",
+            "Deep thinking... Nah, just pranking! 🧠",
+            "In a parallel universe I might answer, but here... PRANKED! 🌌",
+            "Your question has been sent to /dev/null 💾"
+        ];
+
+        const emojis = ["😜", "🤪", "😎", "🤡", "👻", "🎉", "✨", "🌈", "🦄", "🎪"];
+        const moods = ["😊", "🤔", "😈", "🥳", "😴", "🤠", "🧐", "🤓", "😏", "🤯"];
+
+        function createEmojiRain() {
+            const emoji = document.createElement('div');
+            emoji.className = 'emoji-rain';
+            emoji.style.left = Math.random() * 100 + 'vw';
+            emoji.style.animationDuration = Math.random() * 3 + 2 + 's';
+            emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            document.body.appendChild(emoji);
+            setTimeout(() => emoji.remove(), 5000);
+        }
+
+        function changeMood() {
+            const moodMeter = document.getElementById('mood-meter');
+            moodMeter.innerHTML = "Website's Mood: " + moods[Math.floor(Math.random() * moods.length)];
+        }
+
+        function changeBackground() {
+            const hue = Math.random() * 360;
+            document.body.style.background = `linear-gradient(45deg, 
+                hsl(${hue}, 80%, 70%), 
+                hsl(${(hue + 40) % 360}, 80%, 70%))`;
+        }
+
         function showPrank() {
             const query = document.getElementById('query').value;
             const result = document.getElementById('result');
+            
             if (query.trim() !== '') {
-                result.innerHTML = "PRANK! 😜 Your question doesn't matter - this is just a joke website!";
+                questionCount++;
+                document.getElementById('counter').textContent = `Questions asked: ${questionCount}`;
+                
+                // Clear previous animation classes
+                result.className = '';
+                
+                // Random response
+                const response = prankResponses[Math.floor(Math.random() * prankResponses.length)];
+                result.style.opacity = '1';
+                result.innerHTML = response;
+                result.className = 'animate__animated animate__tada';
+
+                // Create emoji rain
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(createEmojiRain, i * 300);
+                }
+
+                // Change mood and background
+                changeMood();
+                changeBackground();
+
+                // Clear input with a fun effect
+                const input = document.getElementById('query');
+                input.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    input.style.transform = 'scale(1)';
+                    input.value = '';
+                }, 200);
             } else {
-                result.innerHTML = "Please enter a question first!";
+                result.style.opacity = '1';
+                result.innerHTML = "Come on, ask something! Don't be shy! 🎭";
+                result.className = 'animate__animated animate__shakeX';
             }
         }
     </script>
